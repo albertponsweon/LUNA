@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Luna</title>
+<style>
+  :root{
+    --bg:#0b0b0b; --card:#1a1a1a; --txt:#fff;
+    --blue:#2b6cff; --gray:#333; --red:#a11; --sleep:#2e4a3f;
+    --pod:#5a2bff; --tv:#00a3a3; --gold:#caa84a; --green:#1f8f4a;
+  }
+  body{font-family:Arial,system-ui; background:var(--bg); color:var(--txt); margin:0; padding:18px}
+  h1{margin:8px 0 14px; text-align:center; font-size:28px}
+  .card{background:var(--card); border-radius:16px; padding:16px; margin:12px 0}
+  h2{margin:0 0 10px; font-size:20px}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  button,a,input,select{font-size:18px; border-radius:12px; border:none}
+  button,a{padding:16px; width:100%; cursor:pointer; text-align:center; text-decoration:none; display:block}
+  .half{width:calc(50% - 5px)}
+  .third{width:calc(33.33% - 7px)}
+  .blue{background:var(--blue); color:#fff}
+  .gray{background:var(--gray); color:#fff}
+  .red{background:var(--red); color:#fff}
+  .sleep{background:var(--sleep); color:#fff}
+  .pod{background:var(--pod); color:#fff}
+  .tv{background:var(--tv); color:#001}
+  .gold{background:var(--gold); color:#140}
+  .green{background:var(--green); color:#fff}
+  input,select{padding:14px; width:100%; background:#111; color:#fff; border:1px solid #333}
+  small{opacity:.85; display:block; margin-top:8px; line-height:1.3}
+  .status{margin-top:10px; font-size:16px; opacity:.95}
+
+  /* Favoritos: botón Quitar al lado */
+  .favItem{display:flex; gap:10px; width:100%}
+  .favMain{flex:1}
+  .favRemove{width:140px; padding:16px}
+</style>
+</head>
+
+<body id="top">
+<h1>Luna</h1>
+
+<!-- ================= NAVEGACIÓN RÁPIDA ================= -->
+<div class="card" id="navCard">
+  <h2>Navegación rápida</h2>
+
+  <div class="row">
+    <button class="gold half" id="goFavs" data-favid="gofavs">Favoritos</button>
+    <button class="gray half" id="goSettings" data-favid="gosettings">Ajustes</button>
+  </div>
+
+  <div class="row">
+    <button class="blue half" id="goMusic" data-favid="gomusic">Música</button>
+    <button class="blue half" id="goWeather" data-favid="goweather">Tiempo</button>
+  </div>
+
+  <div class="row">
+    <button class="blue half" id="goTimer" data-favid="gotimer">Temporizador</button>
+    <button class="blue half" id="goRem" data-favid="gorem">Recordatorios</button>
+  </div>
+
+  <div class="row">
+    <button class="blue half" id="goCalls" data-favid="gocalls">Llamadas</button>
+    <button class="blue half" id="goTV" data-favid="gotv">Tele</button>
+  </div>
+
+  <div class="row">
+    <button class="blue half" id="goPods" data-favid="gopods">Podcasts</button>
+    <button class="gold half" id="voiceGo" data-favid="voicego">Hablar para ir a…</button>
+  </div>
+
+  <div class="row">
+    <button class="blue" id="goWhere" data-favid="gowhere">Ubicación</button>
+  </div>
+
+  <div class="status" id="voiceStatus">Di: favoritos, ajustes, música, tiempo, temporizador, recordatorios, llamadas, tele, podcasts, ubicación.</div>
+</div>
+
+<!-- ================= FAVORITOS ================= -->
+<div class="card" id="favCard">
+  <h2>Favoritos</h2>
+  <div class="row" id="favButtons"></div>
+  <small>Para añadir o quitar un botón de Favoritos: mantén pulsado 1 segundo sobre ese botón.</small>
+  <button class="gray" id="backTopFav">Volver arriba</button>
+</div>
+
+<!-- ================= AJUSTES / VOZ ================= -->
+<div class="card" id="settingsCard">
+  <h2>Ajustes</h2>
+  <div class="row">
+    <select id="voiceSelect" class="half" aria-label="Seleccionar voz"></select>
+    <select id="rateSelect" class="half" aria-label="Velocidad de voz">
+      <option value="0.85">Velocidad 0.85 (muy suave)</option>
+      <option value="0.95">Velocidad 0.95 (suave)</option>
+      <option value="1" selected>Velocidad 1.0 (normal)</option>
+      <option value="1.1">Velocidad 1.1 (rápida)</option>
+    </select>
+  </div>
+  <div class="row">
+    <button class="gray half" id="testVoice">Probar voz</button>
+    <button class="gray half" id="stopVoice">Parar voz</button>
+  </div>
+  <button class="red" id="allOff" data-favid="alloff">Todo apagado</button>
+  <button class="gray" id="backTopSettings">Volver arriba</button>
+</div>
+
+<!-- ================= MÚSICA ================= -->
+<div class="card" id="musicCard">
+  <h2>Música</h2>
+  <audio id="player" controls style="width:100%"></audio>
+  <div class="status" id="musicStatus"></div>
+  <button class="red" id="stopMusic" data-favid="stopmusic">Parar música</button>
+
+  <div class="row" style="margin-top:10px">
+    <button class="blue half" data-name="Los 40" data-url="https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3" data-favid="los40">Los 40</button>
+    <button class="blue half" data-name="Cadena Dial" data-url="https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3" data-favid="dial">Cadena Dial</button>
+    <button class="blue half" data-name="Radiolé" data-url="https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOLE.mp3" data-favid="radiole">Radiolé</button>
+    <button class="gray half" data-name="Dance / Fiesta" data-url="https://ice4.somafm.com/defcon-128-mp3" data-favid="dance">Dance / Fiesta</button>
+  </div>
+
+  <button class="sleep" data-name="Dormir · Música tranquila" data-url="https://ice1.somafm.com/deepspaceone-128-mp3" data-favid="dormir">Dormir · Música tranquila</button>
+
+  <button class="gray" id="backTopMusic">Volver arriba</button>
+</div>
+
+<!-- ================= TIEMPO ================= -->
+<div class="card" id="weatherCard">
+  <h2>Tiempo</h2>
+
+  <div class="row">
+    <button class="blue third" id="wxPoblaHoy" data-favid="wxpoblahoy">La Pobla  Hoy</button>
+    <button class="blue third" id="wxPoblaManana" data-favid="wxpoblamanana">La Pobla  Mañana</button>
+    <button class="blue third" id="wxPoblaFinde" data-favid="wxpoblafinde">La Pobla  Fin de semana</button>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <input id="cityInput" class="half" placeholder="Otra ciudad (ej: Barcelona)" aria-label="Ciudad" />
+    <button class="gray half" id="wxCity" data-favid="wxc">Ver (hoy/mañana)</button>
+  </div>
+
+  <div class="row">
+    <button class="gray half" id="wxHere" data-favid="wxhere">Tiempo “aquí”</button>
+    <button class="gray half" id="wxRepeat" data-favid="wxrep">Repetir tiempo</button>
+  </div>
+
+  <div class="status" id="wxStatus">—</div>
+  <button class="gray" id="backTopWeather">Volver arriba</button>
+</div>
+
+<!-- ================= UBICACIÓN ================= -->
+<div class="card" id="whereCard">
+  <h2>Ubicación</h2>
+
+  <div class="row">
+    <button class="blue half" id="whereNow" data-favid="wherenow">Dónde estoy ahora</button>
+    <button class="gray half" id="whereRepeat" data-favid="whererep">Repetir ubicación</button>
+  </div>
+
+  <div class="status" id="whereStatus">—</div>
+  <button class="gray" id="backTopWhere">Volver arriba</button>
+</div>
+
+<!-- ================= TEMPORIZADOR ================= -->
+<div class="card" id="timerCard">
+  <h2>Temporizador</h2>
+  <div class="row">
+    <button class="gray third" data-min="5" data-favid="t5">5 min</button>
+    <button class="gray third" data-min="10" data-favid="t10">10 min</button>
+    <button class="gray third" data-min="30" data-favid="t30">30 min</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="red half" id="cancelTimer" data-favid="tcancel">Cancelar</button>
+    <button class="blue half" id="stopMusic30" data-favid="tstopmusic">Parar música en 30 min</button>
+  </div>
+  <div class="status" id="timerStatus">—</div>
+  <button class="gray" id="backTopTimer">Volver arriba</button>
+</div>
+
+<!-- ================= RECORDATORIOS ================= -->
+<div class="card" id="remCard">
+  <h2>Recordatorios</h2>
+
+  <div class="row">
+    <input id="remText" placeholder="Ej: pastilla, beber agua…" aria-label="Texto del recordatorio" />
+  </div>
+
+  <div class="row">
+    <input id="remMinutes" class="half" type="number" min="1" placeholder="En minutos (ej: 30)" aria-label="Minutos" />
+    <button class="blue half" id="remSetMinutes" data-favid="remm">Crear</button>
+  </div>
+
+  <div class="row">
+    <input id="remClock" class="half" type="time" aria-label="Hora (HH:MM)" />
+    <button class="blue half" id="remSetClock" data-favid="remh">Crear</button>
+  </div>
+
+  <div class="row">
+    <button class="gray half" id="remList" data-favid="remlist">Ver activos</button>
+    <button class="red half" id="remClear" data-favid="remclear">Borrar todos</button>
+  </div>
+
+  <div class="status" id="remStatus">—</div>
+  <button class="gray" id="backTopRem">Volver arriba</button>
+</div>
+
+<!-- ================= LLAMADAS RÁPIDAS ================= -->
+<div class="card" id="callsCard">
+  <h2>Llamadas rápidas</h2>
+
+  <div class="row">
+    <button class="blue half" data-callname="Cristóbal" data-callto="tel:+34677075782" data-favid="callc">Cristóbal</button>
+    <button class="blue half" data-callname="Silvia" data-callto="tel:+34610040104" data-favid="calls">Silvia</button>
+    <button class="blue half" data-callname="Esther" data-callto="tel:+34693517261" data-favid="calle">Esther</button>
+    <button class="blue half" data-callname="María José" data-callto="tel:+34667051449" data-favid="callm">María José</button>
+  </div>
+
+  <div class="row" id="callConfirmRow" style="display:none; margin-top:10px">
+    <button class="gold half" id="callConfirm">Confirmar</button>
+    <button class="red half" id="callCancel">Cancelar</button>
+  </div>
+
+  <div class="status" id="callStatus">Pulsa un contacto. Luna pedirá confirmación.</div>
+  <button class="gray" id="backTopCalls">Volver arriba</button>
+</div>
+
+<!-- ================= PODCASTS ================= -->
+<div class="card" id="podCard">
+  <h2>Podcasts (iVoox)</h2>
+  <a class="pod" target="_blank" rel="noopener" href="https://www.ivoox.com/audios-humor-entretenimiento_sa_f427_1.html">Podcasts de risa</a>
+  <a class="pod" target="_blank" rel="noopener" href="https://www.ivoox.com/audios-salud-hogar-consumo_sa_f441_1.html">Podcasts tranquilos</a>
+  <button class="gray" id="backTopPods">Volver arriba</button>
+</div>
+
+<!-- ================= TELE EN DIRECTO ================= -->
+<div class="card" id="tvCard">
+  <h2>Tele en directo</h2>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.rtve.es/play/videos/directo/canales-lineales/la-1/">La 1</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.rtve.es/play/videos/directo/canales-lineales/la-2/">La 2</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.atresplayer.com/directos/antena3/">Antena 3</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.atresplayer.com/directos/lasexta/">laSexta</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.telecinco.es/endirecto/">Telecinco</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.cuatro.com/en-directo/">Cuatro</a>
+  <a class="tv" target="_blank" rel="noopener" href="https://www.factoriadeficcion.com/endirecto/">FDF</a>
+  <button class="gray" id="backTopTV">Volver arriba</button>
+</div>
+
+<!-- ================= ACCESOS PERSONALIZADOS (ABAJO) ================= -->
+<div class="card" id="shortcutsCard">
+  <h2>Accesos personalizados</h2>
+
+  <div class="row">
+    <input id="scName" class="half" placeholder="Nombre (ej: WhatsApp)" aria-label="Nombre acceso" />
+    <input id="scUrl" class="half" placeholder="Enlace (https://...) o app (ej: whatsapp://)" aria-label="URL acceso" />
+  </div>
+
+  <div class="row">
+    <button class="green half" id="scAdd">Añadir acceso</button>
+    <button class="red half" id="scClear">Borrar accesos</button>
+  </div>
+
+  <div class="row" id="scButtons"></div>
+</div>
+
+<script>
+/* ===================== UTIL ===================== */
+const $ = (id)=>document.getElementById(id);
+let lastWeatherSpoken = "";
+let lastWhereSpoken = "";
+function pad2(n){ return String(n).padStart(2,'0'); }
+function normalize(s){ return (s||"").toLowerCase().replace(/\s+/g," ").trim(); }
+
+/* ===================== SCROLL / NAVEGACIÓN ===================== */
+function goTo(elId){
+  const el = document.getElementById(elId);
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+  setTimeout(()=>{ try{ el.setAttribute('tabindex','-1'); el.focus(); }catch(e){} }, 400);
+}
+$('goFavs').addEventListener('click', ()=>goTo('favCard'));
+$('goSettings').addEventListener('click', ()=>goTo('settingsCard'));
+$('goMusic').addEventListener('click', ()=>goTo('musicCard'));
+$('goWeather').addEventListener('click', ()=>goTo('weatherCard'));
+$('goTimer').addEventListener('click', ()=>goTo('timerCard'));
+$('goRem').addEventListener('click', ()=>goTo('remCard'));
+$('goCalls').addEventListener('click', ()=>goTo('callsCard'));
+$('goTV').addEventListener('click', ()=>goTo('tvCard'));
+$('goPods').addEventListener('click', ()=>goTo('podCard'));
+$('goWhere').addEventListener('click', ()=>goTo('whereCard'));
+
+[
+ 'backTopFav','backTopSettings','backTopMusic','backTopWeather','backTopTimer',
+ 'backTopRem','backTopCalls','backTopPods','backTopTV','backTopWhere'
+].forEach(id=>{
+  const b=$(id); if(b) b.addEventListener('click', ()=>goTo('top'));
+});
+
+/* ===================== VOZ (TTS) ===================== */
+const voiceSelect = $('voiceSelect');
+const rateSelect  = $('rateSelect');
+let lastSpoken = "";
+
+function pickPreferredVoice(voices){
+  const wanted = voices.find(v=>{
+    const n = normalize(v.name);
+    const l = normalize(v.lang);
+    return n.includes("microsoft") && n.includes("lorenzo") && n.includes("natural") &&
+           (l.includes("es") && (l.includes("cl") || n.includes("chile")));
+  });
+  if(wanted) return wanted;
+
+  const msEs = voices.find(v=>{
+    const n = normalize(v.name);
+    const l = normalize(v.lang);
+    return n.includes("microsoft") && l.startsWith("es");
+  });
+  if(msEs) return msEs;
+
+  const firstEs = voices.find(v => normalize(v.lang).startsWith("es"));
+  if(firstEs) return firstEs;
+
+  return voices[0] || null;
+}
+
+function loadVoices(){
+  const voices = speechSynthesis.getVoices() || [];
+  if(!voices.length) return;
+
+  const es = voices.filter(v => normalize(v.lang).startsWith('es'));
+  const list = es.length ? es : voices;
+
+  voiceSelect.innerHTML = list.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+
+  const preferred = pickPreferredVoice(list);
+  if(preferred){
+    const idx = list.findIndex(v => v.name === preferred.name && v.lang === preferred.lang);
+    if(idx >= 0) voiceSelect.value = String(idx);
+  }
+}
+loadVoices();
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+
+    const voices = speechSynthesis.getVoices() || [];
+    const es = voices.filter(v => normalize(v.lang).startsWith('es'));
+    const list = es.length ? es : voices;
+
+    let idx = parseInt(voiceSelect.value || '0', 10);
+    if(isNaN(idx) || idx < 0 || idx >= list.length){
+      const preferred = pickPreferredVoice(list);
+      idx = preferred ? list.findIndex(v=>v.name===preferred.name && v.lang===preferred.lang) : 0;
+      if(idx < 0) idx = 0;
+    }
+
+    if(list[idx]) u.voice = list[idx];
+    u.lang = (u.voice && u.voice.lang) ? u.voice.lang : 'es-ES';
+    u.rate = parseFloat(rateSelect.value || '1');
+
+    speechSynthesis.speak(u);
+    lastSpoken = text || "";
+  }catch(e){}
+}
+$('testVoice').addEventListener('click', ()=> speak("Hola, soy Luna. ¿En qué puedo ayudarte?"));
+$('stopVoice').addEventListener('click', ()=> speechSynthesis.cancel());
+
+/* ===================== RECONOCIMIENTO VOZ (IR A...) ===================== */
+const voiceStatus = $('voiceStatus');
+function setVoiceStatus(t){ voiceStatus.textContent = t; }
+
+function startVoiceGo(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    setVoiceStatus("Este navegador no permite reconocimiento de voz aquí.");
+    speak("Este navegador no permite reconocimiento de voz.");
+    return;
+  }
+  const rec = new SR();
+  rec.lang = 'es-ES';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  setVoiceStatus("Escuchando… di: favoritos, ajustes, música, tiempo, temporizador, recordatorios, llamadas, tele, podcasts, ubicación.");
+  speak("Te escucho. Di: favoritos, ajustes, música, tiempo, temporizador, recordatorios, llamadas, tele, podcasts o ubicación.");
+
+  rec.onresult = (ev)=>{
+    const text = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript : "";
+    const t = normalize(text);
+    setVoiceStatus("Has dicho: " + text);
+
+    if(t.includes("favor")) { speak("Voy a favoritos."); goTo('favCard'); return; }
+    if(t.includes("ajuste") || t.includes("config")) { speak("Voy a ajustes."); goTo('settingsCard'); return; }
+    if(t.includes("música") || t.includes("musica")) { speak("Voy a música."); goTo('musicCard'); return; }
+    if(t.includes("tiempo") || t.includes("clima")) { speak("Voy a tiempo."); goTo('weatherCard'); return; }
+    if(t.includes("tempor")) { speak("Voy a temporizador."); goTo('timerCard'); return; }
+    if(t.includes("record")) { speak("Voy a recordatorios."); goTo('remCard'); return; }
+    if(t.includes("llamad")) { speak("Voy a llamadas."); goTo('callsCard'); return; }
+    if(t.includes("tele") || t.includes("televisión") || t.includes("television")) { speak("Voy a tele."); goTo('tvCard'); return; }
+    if(t.includes("pod")) { speak("Voy a podcasts."); goTo('podCard'); return; }
+    if(t.includes("ubic") || t.includes("donde estoy") || t.includes("dónde estoy")) { speak("Voy a ubicación."); goTo('whereCard'); return; }
+
+    speak("No te he entendido. Prueba diciendo una sección, por ejemplo: llamadas o tiempo.");
+  };
+
+  rec.onerror = ()=>{
+    setVoiceStatus("No se pudo usar el micrófono o el reconocimiento de voz.");
+    speak("No se pudo usar el micrófono.");
+  };
+  rec.onend = ()=>{};
+
+  try{ rec.start(); }catch(e){
+    setVoiceStatus("No se pudo iniciar el micrófono.");
+    speak("No se pudo iniciar el micrófono.");
+  }
+}
+$('voiceGo').addEventListener('click', startVoiceGo);
+
+/* ===================== FAVORITOS ===================== */
+const favButtons = $('favButtons');
+const favKey = 'luna_favs_v1';
+let favs = JSON.parse(localStorage.getItem(favKey) || '[]');
+
+function saveFavs(){ localStorage.setItem(favKey, JSON.stringify(favs)); renderFavs(); }
+function actionById(id){
+  const el = document.querySelector(`[data-favid="${id}"]`);
+  if(!el) return null;
+  return { id, label: el.textContent.trim(), el };
+}
+function renderFavs(){
+  favButtons.innerHTML = '';
+  if(!favs.length){
+    const div=document.createElement('div');
+    div.className='status';
+    div.textContent='(Aún no hay favoritos)';
+    favButtons.appendChild(div);
+    return;
+  }
+
+  favs.slice(0,8).forEach(id=>{
+    const a = actionById(id);
+    if(!a) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'favItem';
+
+    const main = document.createElement('button');
+    main.className = 'gold favMain';
+    main.textContent = a.label;
+    main.addEventListener('click', ()=> a.el.click());
+
+    const rm = document.createElement('button');
+    rm.className = 'red favRemove';
+    rm.textContent = 'Quitar';
+    rm.addEventListener('click', (ev)=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      const i = favs.indexOf(id);
+      if(i>=0){
+        favs.splice(i,1);
+        speak("Quitado de favoritos.");
+        saveFavs();
+      }
+    });
+
+    wrap.appendChild(main);
+    wrap.appendChild(rm);
+    favButtons.appendChild(wrap);
+  });
+}
+renderFavs();
+
+function enableLongPressFav(el){
+  let t=null;
+  const id = el.getAttribute('data-favid');
+  if(!id) return;
+  const start = ()=>{
+    t = setTimeout(()=>{
+      const i = favs.indexOf(id);
+      if(i>=0){ favs.splice(i,1); speak("Quitado de favoritos."); }
+      else{ favs.push(id); speak("Añadido a favoritos."); }
+      saveFavs();
+    }, 1000);
+  };
+  const end = ()=>{ if(t){ clearTimeout(t); t=null; } };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointerleave', end);
+  el.addEventListener('touchend', end);
+}
+document.querySelectorAll('[data-favid]').forEach(enableLongPressFav);
+
+/* ===================== ACCESOS PERSONALIZADOS ===================== */
+const scKey='luna_shortcuts_v1';
+let shortcuts = JSON.parse(localStorage.getItem(scKey) || '[]');
+const scButtons = $('scButtons');
+
+function openAppOrWeb(appUrl, webUrl){
+  const t0 = Date.now();
+  window.location.href = appUrl;
+  setTimeout(()=>{
+    if(Date.now() - t0 < 1400){
+      window.location.href = webUrl;
+    }
+  }, 900);
+}
+
+function renderShortcuts(){
+  scButtons.innerHTML='';
+  if(!shortcuts.length){
+    const d=document.createElement('div');
+    d.className='status';
+    d.textContent='(Aún no hay accesos)';
+    scButtons.appendChild(d);
+    return;
+  }
+  shortcuts.forEach((s,idx)=>{
+    const b=document.createElement('button');
+    b.className='green';
+    b.textContent= s.name;
+    b.addEventListener('click', ()=> openAppOrWeb(s.url, s.urlWeb || s.url));
+    b.addEventListener('pointerdown', ()=>{
+      b._t=setTimeout(()=>{
+        shortcuts.splice(idx,1);
+        localStorage.setItem(scKey, JSON.stringify(shortcuts));
+        speak("Acceso borrado.");
+        renderShortcuts();
+      },1000);
+    });
+    b.addEventListener('pointerup', ()=>{ if(b._t) clearTimeout(b._t); });
+    b.addEventListener('pointerleave', ()=>{ if(b._t) clearTimeout(b._t); });
+    scButtons.appendChild(b);
+  });
+}
+renderShortcuts();
+
+$('scAdd').addEventListener('click', ()=>{
+  const name=($('scName').value||'').trim();
+  const url=($('scUrl').value||'').trim();
+  if(!name || !url){ speak("Escribe nombre y enlace."); return; }
+  shortcuts.push({name, url});
+  localStorage.setItem(scKey, JSON.stringify(shortcuts));
+  $('scName').value=''; $('scUrl').value='';
+  speak("Acceso añadido.");
+  renderShortcuts();
+});
+
+$('scClear').addEventListener('click', ()=>{
+  shortcuts=[];
+  localStorage.setItem(scKey, JSON.stringify(shortcuts));
+  speak("Accesos borrados.");
+  renderShortcuts();
+});
+
+/* ===================== MÚSICA ===================== */
+const player = $('player');
+const musicStatus = $('musicStatus');
+async function playStream(name,url){
+  musicStatus.textContent = "Cargando: " + name + "…";
+  player.src = url;
+  try{
+    await player.play();
+    musicStatus.textContent = "Sonando: " + name;
+    speak("Reproduciendo " + name);
+  }catch(e){
+    musicStatus.textContent = "No se pudo reproducir: " + name;
+    speak("No se pudo reproducir. Prueba otro botón.");
+  }
+}
+function stopMusic(){
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  musicStatus.textContent = "Parado.";
+}
+document.querySelectorAll('button[data-url]').forEach(btn=>{
+  btn.addEventListener('click', ()=> playStream(btn.dataset.name, btn.dataset.url));
+});
+$('stopMusic').addEventListener('click', ()=>{ stopMusic(); speak("Música detenida."); });
+
+/* ===================== TODO APAGADO ===================== */
+function allOff(){
+  speechSynthesis.cancel();
+  stopMusic();
+  clearTimer();
+  clearCallPending(true);
+  speak("Todo apagado.");
+}
+$('allOff').addEventListener('click', allOff);
+
+/* ===================== TIEMPO (Open-Meteo) ===================== */
+const wxStatus = $('wxStatus');
+const cityInput = $('cityInput');
+function setWx(msg){ wxStatus.textContent = msg; lastWeatherSpoken = msg || ""; }
+
+function wcodeToText(code){
+  const m = {
+    0:"despejado", 1:"principalmente despejado", 2:"parcialmente nublado", 3:"nublado",
+    45:"niebla", 48:"niebla",
+    51:"llovizna", 53:"llovizna", 55:"llovizna",
+    61:"lluvia", 63:"lluvia", 65:"lluvia fuerte",
+    71:"nieve", 73:"nieve", 75:"nieve",
+    80:"chubascos", 81:"chubascos", 82:"chubascos fuertes",
+    95:"tormenta"
+  };
+  return m[code] || "tiempo variable";
+}
+async function geocodeCity(name){
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=es&format=json`;
+  const r = await fetch(url);
+  const data = await r.json();
+  if(!data || !data.results || !data.results.length) return null;
+  return data.results[0];
+}
+async function getDailyForecast(lat, lon){
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_probability_max` +
+    `&timezone=auto`;
+  const r = await fetch(url);
+  const data = await r.json();
+  if(!data || !data.daily) return null;
+  return data.daily;
+}
+function formatDayLabel(iso){
+  const d = new Date(iso+"T00:00:00");
+  const dias=["dom","lun","mar","mié","jue","vie","sáb"];
+  return `${dias[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+}
+function speakWx(msg){ setWx(msg); speak(msg); }
+
+async function showPobla(kind){
+  setWx("Buscando previsión…");
+  const place = await geocodeCity("La Pobla de Montornès");
+  if(!place){ speakWx("No pude encontrar La Pobla de Montornès."); return; }
+  const daily = await getDailyForecast(place.latitude, place.longitude);
+  if(!daily){ speakWx("No pude obtener la previsión."); return; }
+
+  const label = "La Pobla de Montornès";
+  const times = daily.time;
+  const tmax = daily.temperature_2m_max;
+  const tmin = daily.temperature_2m_min;
+  const wcod = daily.weathercode;
+  const pop  = daily.precipitation_probability_max;
+
+  if(kind==="hoy"){
+    speakWx(`${label} hoy: máxima ${Math.round(tmax[0])}°, mínima ${Math.round(tmin[0])}°, ${wcodeToText(wcod[0])}. Prob. lluvia ${pop[0] ?? 0}%.`);
+    return;
+  }
+  if(kind==="manana"){
+    speakWx(`${label} mañana: máxima ${Math.round(tmax[1])}°, mínima ${Math.round(tmin[1])}°, ${wcodeToText(wcod[1])}. Prob. lluvia ${pop[1] ?? 0}%.`);
+    return;
+  }
+  if(kind==="finde"){
+    const dow = times.map(t=> new Date(t+"T00:00:00").getDay());
+    const satIdx = dow.indexOf(6);
+    const sunIdx = dow.indexOf(0);
+    if(satIdx<0 || sunIdx<0){ speakWx("No pude calcular el fin de semana."); return; }
+    speakWx(
+      `${label} fin de semana: ` +
+      `Sábado ${formatDayLabel(times[satIdx])}: ${Math.round(tmax[satIdx])}/${Math.round(tmin[satIdx])}°, ${wcodeToText(wcod[satIdx])}. ` +
+      `Domingo ${formatDayLabel(times[sunIdx])}: ${Math.round(tmax[sunIdx])}/${Math.round(tmin[sunIdx])}°, ${wcodeToText(wcod[sunIdx])}.`
+    );
+    return;
+  }
+}
+$('wxPoblaHoy').addEventListener('click', ()=> showPobla("hoy"));
+$('wxPoblaManana').addEventListener('click', ()=> showPobla("manana"));
+$('wxPoblaFinde').addEventListener('click', ()=> showPobla("finde"));
+
+$('wxCity').addEventListener('click', async ()=>{
+  const name = (cityInput.value || "").trim();
+  if(!name){ speakWx("Escribe una ciudad primero."); return; }
+  setWx(`Buscando previsión en ${name}…`);
+  const place = await geocodeCity(name);
+  if(!place){ speakWx("No encontré esa ciudad."); return; }
+  const daily = await getDailyForecast(place.latitude, place.longitude);
+  if(!daily){ speakWx("No pude obtener la previsión."); return; }
+  const label = `${place.name}${place.admin1 ? ", " + place.admin1 : ""}`;
+  speakWx(`${label}: hoy ${Math.round(daily.temperature_2m_max[0])}/${Math.round(daily.temperature_2m_min[0])}°, mañana ${Math.round(daily.temperature_2m_max[1])}/${Math.round(daily.temperature_2m_min[1])}°.`);
+});
+$('wxHere').addEventListener('click', ()=>{
+  if(!navigator.geolocation){ speakWx("Tu navegador no permite ubicación."); return; }
+  setWx("Pidiendo ubicación…");
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const daily = await getDailyForecast(pos.coords.latitude, pos.coords.longitude);
+    if(!daily){ speakWx("No pude obtener la previsión."); return; }
+    speakWx(`Aquí: hoy ${Math.round(daily.temperature_2m_max[0])}/${Math.round(daily.temperature_2m_min[0])}°, mañana ${Math.round(daily.temperature_2m_max[1])}/${Math.round(daily.temperature_2m_min[1])}°.`);
+  }, ()=> speakWx("No se pudo obtener la ubicación."));
+});
+$('wxRepeat').addEventListener('click', ()=>{
+  if(lastWeatherSpoken) speak(lastWeatherSpoken);
+  else speak("Aún no he dado el tiempo.");
+});
+
+/* ===================== UBICACIÓN (DÓNDE ESTOY) ===================== */
+const whereStatus = $('whereStatus');
+function setWhere(msg){ whereStatus.textContent = msg; lastWhereSpoken = msg || ""; }
+
+async function reverseGeocode(lat, lon){
+  const url = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=es&format=json`;
+  const r = await fetch(url);
+  const data = await r.json();
+  if(!data || !data.results || !data.results.length) return null;
+  return data.results[0];
+}
+
+async function speakWhereNow(){
+  if(!navigator.geolocation){
+    const msg = "Tu navegador no permite ubicación.";
+    setWhere(msg); speak(msg); return;
+  }
+  setWhere("Pidiendo ubicación…");
+  navigator.geolocation.getCurrentPosition(async (pos)=>{
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+
+    const place = await reverseGeocode(lat, lon);
+    if(!place){
+      const msg = `Estás aquí. Coordenadas: ${lat.toFixed(5)}, ${lon.toFixed(5)}.`;
+      setWhere(msg); speak(msg); return;
+    }
+
+    const parts = [];
+    if(place.name) parts.push(place.name);
+    if(place.admin2) parts.push(place.admin2);
+    if(place.admin1) parts.push(place.admin1);
+    if(place.country) parts.push(place.country);
+
+    const msg = `Estás cerca de: ${parts.filter(Boolean).join(", ")}.`;
+    setWhere(msg);
+    speak(msg);
+  }, ()=>{
+    const msg = "No se pudo obtener la ubicación.";
+    setWhere(msg); speak(msg);
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
+}
+$('whereNow').addEventListener('click', speakWhereNow);
+$('whereRepeat').addEventListener('click', ()=>{
+  if(lastWhereSpoken) speak(lastWhereSpoken);
+  else speak("Aún no he dicho la ubicación.");
+});
+
+/* ===================== TEMPORIZADOR ===================== */
+let timerId = null;
+let timerEnd = 0;
+const timerStatus = $('timerStatus');
+function setTimerMsg(msg){ timerStatus.textContent = msg; }
+function clearTimer(){ if(timerId) clearInterval(timerId); timerId=null; timerEnd=0; }
+function startTimer(minutes, onDone){
+  clearTimer();
+  timerEnd = Date.now() + minutes*60*1000;
+  setTimerMsg(`Temporizador iniciado: ${minutes} minutos.`);
+  speak(`Temporizador iniciado en ${minutes} minutos.`);
+  timerId = setInterval(()=>{
+    const left = timerEnd - Date.now();
+    if(left<=0){
+      clearTimer();
+      setTimerMsg("¡Tiempo!");
+      speak("Tiempo. Temporizador terminado.");
+      if(typeof onDone==="function") onDone();
+      return;
+    }
+    const m = Math.floor(left/60000);
+    const s = Math.floor((left%60000)/1000);
+    setTimerMsg(`Quedan ${m} min ${s} s.`);
+  }, 1000);
+}
+document.querySelectorAll('button[data-min]').forEach(btn=>{
+  btn.addEventListener('click', ()=> startTimer(parseInt(btn.dataset.min,10)));
+});
+$('cancelTimer').addEventListener('click', ()=>{
+  clearTimer(); setTimerMsg("Temporizador cancelado."); speak("Temporizador cancelado.");
+});
+$('stopMusic30').addEventListener('click', ()=>{
+  startTimer(30, ()=>{ stopMusic(); musicStatus.textContent="Parado (por temporizador)."; speak("He parado la música."); });
+});
+
+/* ===================== RECORDATORIOS ===================== */
+const remStatus = $('remStatus');
+const remText = $('remText');
+const remMinutes = $('remMinutes');
+const remClock = $('remClock');
+const remKey = 'luna_reminders_v1';
+let reminders = JSON.parse(localStorage.getItem(remKey) || '[]');
+function saveRem(){ localStorage.setItem(remKey, JSON.stringify(reminders)); }
+
+function listReminders(){
+  if(!reminders.length){
+    remStatus.textContent="No hay recordatorios activos.";
+    speak("No hay recordatorios activos.");
+    return;
+  }
+  const now=Date.now();
+  const lines = reminders.sort((a,b)=>a.ts-b.ts).map(r=>{
+    const min = Math.max(0, Math.round((r.ts-now)/60000));
+    return `${r.text} (en ${min} minutos)`;
+  });
+  const msg = "Tienes: " + lines.join(". ");
+  remStatus.textContent = msg;
+  speak(msg);
+}
+function addReminder(text, ts){
+  reminders.push({id:Math.random().toString(36).slice(2), text, ts});
+  saveRem();
+  const d=new Date(ts);
+  remStatus.textContent=`Recordatorio creado: ${text} a las ${pad2(d.getHours())}:${pad2(d.getMinutes())}.`;
+  speak(`Recordatorio creado: ${text}.`);
+}
+$('remSetMinutes').addEventListener('click', ()=>{
+  const text=(remText.value||"").trim()||"Recordatorio";
+  const mins=parseInt(remMinutes.value,10);
+  if(!mins||mins<1){ speak("Pon los minutos."); return; }
+  addReminder(text, Date.now()+mins*60000);
+  remMinutes.value="";
+});
+$('remSetClock').addEventListener('click', ()=>{
+  const text=(remText.value||"").trim()||"Recordatorio";
+  const t=(remClock.value||"").trim();
+  if(!t){ speak("Pon una hora."); return; }
+  const [hh,mm]=t.split(":").map(x=>parseInt(x,10));
+  const d=new Date(); d.setHours(hh,mm,0,0);
+  if(d.getTime()<Date.now()) d.setDate(d.getDate()+1);
+  addReminder(text, d.getTime());
+});
+$('remList').addEventListener('click', listReminders);
+$('remClear').addEventListener('click', ()=>{
+  reminders=[]; saveRem(); remStatus.textContent="Recordatorios borrados."; speak("Recordatorios borrados.");
+});
+setInterval(()=>{
+  if(!reminders.length) return;
+  const now=Date.now();
+  const due = reminders.filter(r=>r.ts<=now);
+  if(!due.length) return;
+  reminders = reminders.filter(r=>r.ts>now);
+  saveRem();
+  due.forEach(r=>{
+    remStatus.textContent = `${r.text}`;
+    speak(`Recordatorio: ${r.text}.`);
+  });
+}, 1000);
+
+/* ===================== LLAMADAS CON CONFIRMACIÓN ===================== */
+let pendingCall=null;
+const callConfirmRow = $('callConfirmRow');
+const callStatus = $('callStatus');
+function clearCallPending(silent){
+  pendingCall=null;
+  callConfirmRow.style.display='none';
+  callStatus.textContent="Pulsa un contacto. Luna pedirá confirmación.";
+  if(!silent) speak("Cancelado.");
+}
+function armCall(name,to){
+  pendingCall={name,to};
+  callConfirmRow.style.display='flex';
+  callStatus.textContent=`Listo para llamar a ${name}. Pulsa Confirmar o Cancelar.`;
+  speak(`Vas a llamar a ${name}. Pulsa confirmar para llamar, o cancelar.`);
+}
+document.querySelectorAll('button[data-callto]').forEach(btn=>{
+  btn.addEventListener('click', ()=> armCall(btn.dataset.callname, btn.dataset.callto));
+});
+$('callCancel').addEventListener('click', ()=> clearCallPending(false));
+$('callConfirm').addEventListener('click', ()=>{
+  if(!pendingCall){ speak("No hay ninguna llamada pendiente."); return; }
+  speak(`Llamando a ${pendingCall.name}.`);
+  window.location.href = pendingCall.to;
+  clearCallPending(true);
+});
+</script>
+</body>
+</html>
